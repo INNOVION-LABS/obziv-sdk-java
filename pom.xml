@@ -1,0 +1,31 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.obziv</groupId>
+  <artifactId>obziv-sdk-java</artifactId>
+  <version>0.1.0</version>
+  <name>Obziv Java SDK</name>
+  <description>Zero-dependency Java 11+ SDK for Obziv observability, distributed tracing, and AI monitoring</description>
+  <url>https://docs.obziv.com/sdks/java</url>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <name>Obziv</name>
+      <email>dev@obziv.com</email>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://github.com/INNOVION-LABS/obziv-sdk-java.git</connection>
+    <developerConnection>scm:git:https://github.com/INNOVION-LABS/obziv-sdk-java.git</developerConnection>
+    <url>https://github.com/INNOVION-LABS/obziv-sdk-java</url>
+  </scm>
+  <properties>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+</project>

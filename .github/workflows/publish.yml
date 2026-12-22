@@ -1,0 +1,63 @@
+name: CI & Publish Java SDK
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Compile zero-dependency JAR, Sources & Javadoc
+        run: |
+          VERSION=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' pom.xml | head -n 1)
+          echo "SDK_VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p target/classes target/javadoc target/bundle/com/obziv/obziv-sdk-java/"$VERSION"
+          find src/main/java -name "*.java" > sources.txt
+          javac --release 17 -d target/classes @sources.txt
+          jar cf "target/bundle/com/obziv/obziv-sdk-java/$VERSION/obziv-sdk-java-$VERSION.jar" -C target/classes .
+          jar cf "target/bundle/com/obziv/obziv-sdk-java/$VERSION/obziv-sdk-java-$VERSION-sources.jar" -C src/main/java .
+          javadoc -Xdoclint:none -d target/javadoc @sources.txt >/dev/null 2>&1 || true
+          jar cf "target/bundle/com/obziv/obziv-sdk-java/$VERSION/obziv-sdk-java-$VERSION-javadoc.jar" -C target/javadoc .
+          cp pom.xml "target/bundle/com/obziv/obziv-sdk-java/$VERSION/obziv-sdk-java-$VERSION.pom"
+          ls -lh "target/bundle/com/obziv/obziv-sdk-java/$VERSION/"
+      - name: Sign & Upload to Maven Central Portal
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        env:
+          MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          if [ -z "$MAVEN_USERNAME" ] || [ -z "$MAVEN_PASSWORD" ] || [ -z "$GPG_PRIVATE_KEY" ]; then
+            echo "Maven Central credentials or GPG_PRIVATE_KEY not configured yet; skipping upload."
+            exit 0
+          fi
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          DIR="target/bundle/com/obziv/obziv-sdk-java/$SDK_VERSION"
+          for f in "$DIR"/*; do
+            gpg --batch --yes --pinentry-mode loopback --armor --detach-sign "$f"
+            md5sum "$f" | awk '{print $1}' > "${f}.md5"
+            sha1sum "$f" | awk '{print $1}' > "${f}.sha1"
+          done
+          (cd target/bundle && zip -r ../central-bundle.zip com)
+          AUTH=$(printf '%s:%s' "$MAVEN_USERNAME" "$MAVEN_PASSWORD" | base64 -w 0)
+          HTTP_CODE=$(curl -sS -o /tmp/central_resp.txt -w "%{http_code}" \
+            -X POST \
+            -H "Authorization: Bearer $AUTH" \
+            -F "bundle=@target/central-bundle.zip" \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC")
+          echo "Central Portal HTTP $HTTP_CODE: $(cat /tmp/central_resp.txt)"
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            exit 1
+          fi
