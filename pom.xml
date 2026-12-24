@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.obziv</groupId>
   <artifactId>obziv-sdk-java</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <name>Obziv Java SDK</name>
   <description>Zero-dependency Java 11+ SDK for Obziv observability, distributed tracing, and AI monitoring</description>
   <url>https://docs.obziv.com/sdks/java</url>

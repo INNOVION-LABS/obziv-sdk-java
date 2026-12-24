@@ -21,12 +21,21 @@ Official zero-dependency Java 17+ SDK for [Obziv](https://obziv.com): Spring Boo
 - **Non-Blocking Async Batching**: Bounded in-memory queue with background flushing and graceful shutdown so telemetry never slows down user requests.
 - **Zero-Config Production Defaults**: Defaults to `https://ingest.obziv.com` and reads `OBZIV_API_KEY`, `OBZIV_SERVICE_NAME`, and `OBZIV_ENVIRONMENT` from environment variables.
 
+## Prerequisites: Get Your API Key
+
+Before installing, you need an Obziv project API key (`OBZIV_API_KEY`):
+
+1. Create a free account at [obziv.com/register](https://obziv.com/register) (or sign in at [obziv.com/login](https://obziv.com/login)).
+2. Create a project inside your workspace.
+3. Open **Project -> API Keys & Ingestion** and generate an API key (`obz_live_...`).
+4. Set `OBZIV_API_KEY` in your environment before starting your app.
+
 ## Installation
 
-Download the `v0.1.0` release or build directly from source (zero third-party runtime dependencies):
+Download the `v0.1.1` release or build directly from source (zero third-party runtime dependencies):
 
 ```bash
-git clone --branch v0.1.0 https://github.com/INNOVION-LABS/obziv-sdk-java.git
+git clone --branch v0.1.1 https://github.com/INNOVION-LABS/obziv-sdk-java.git
 cd obziv-sdk-java
 mvn package
 ```
@@ -37,7 +46,7 @@ Maven coordinates (once published to Maven Central):
 <dependency>
   <groupId>com.obziv</groupId>
   <artifactId>obziv-sdk-java</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 

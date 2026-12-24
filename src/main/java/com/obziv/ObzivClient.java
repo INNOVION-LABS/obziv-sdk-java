@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  * Zero-dependency Java 11+ SDK for Obziv observability (Spring Boot, Jakarta Servlet, Quarkus, Micronaut, stdlib HttpServer).
  */
 public final class ObzivClient implements AutoCloseable {
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.1.1";
     public static final String DEFAULT_INGEST_URL = "https://ingest.obziv.com";
 
     private static final Set<String> DEFAULT_IGNORE_PATHS = Set.of(
